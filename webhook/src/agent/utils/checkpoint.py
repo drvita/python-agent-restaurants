@@ -170,15 +170,12 @@ def get_checkpointer() -> Any:
             )
             
         # Create a connection pool for Postgres
-        # open=False is safe, PostgresSaver will open the pool when needed or we open it
-        pool = ConnectionPool(conninfo=db_url, max_size=10, open=False)
+        pool = ConnectionPool(conninfo=db_url, max_size=10, kwargs={"autocommit": True})
         saver = PostgresSaver(pool)
         
         # Ensure checkpoint tables are created in the Postgres database
         # PostgresSaver.setup() creates required tables if they don't exist
-        # We run it within a temporary connection context
-        with pool.connection() as conn:
-            saver.setup(conn)
+        saver.setup()
             
         return saver
     
