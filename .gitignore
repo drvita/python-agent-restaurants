@@ -34,6 +34,8 @@ webhook/.env.*
 # IDE / Editor Settings
 .vscode/
 .idea/
+.langgraph_api/
+webhook/.langgraph_api/
 *.suo
 *.ntvs*
 *.njsproj
