@@ -1,0 +1,41 @@
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+webhook/.venv/
+webhook/venv/
+webhook/env/
+webhook/ENV/
+
+# Python Cache & Bytecode
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# Credentials & Environment Settings
+.env
+.env.*
+!.env.example
+webhook/.env
+webhook/.env.*
+
+# Databases & Persisted Files (only keep menu.csv in storage)
+**/storage/*.sqlite
+**/storage/*.sqlite-shm
+**/storage/*.sqlite-wal
+**/storage/*.sqlite-journal
+
+# IDE / Editor Settings
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp

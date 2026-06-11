@@ -1,0 +1,12 @@
+services:
+  webhook:
+    build:
+      context: ./webhook
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      - DATABASE_TYPE=postgres
+      # Note: Coolify automatically injects DATABASE_URL / POSTGRES_URI
+      # and other custom environment variables (like GOOGLE_API_KEY, TELEGRAM_BOT_TOKEN)
+    restart: always
