@@ -75,4 +75,4 @@ Unit and integration tests inject mock LLM and messaging providers, so they run 
 
 ## License
 
-Licensed under the [MIT License](LICENSE.md).
+Licensed under the [Apache License 2.0](LICENSE.md).

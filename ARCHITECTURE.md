@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — Sakura Bistro Omnichannel Agent Harness
 
-> Arquitectura del monorepo **Sakura Bistro** (proyecto de demostración open-source bajo licencia MIT).
+> Arquitectura del monorepo **Sakura Bistro** (proyecto de demostración open-source bajo licencia Apache 2.0).
 > Detalle interno del servicio principal: [./webhook/ARCHITECTURE.md](./webhook/ARCHITECTURE.md).
 
 ---
@@ -23,7 +23,7 @@ Este proyecto actúa como un **middleware / Agent Harness omnicanal**: recibe me
 - **Alcance de portafolio:** Proyecto corto, funcional y claro para demostrar dominio de **Arquitectura Hexagonal**, extensibilidad de agentes e ingeniería limpia.
 - **Separación de roles:** El agente conversacional atiende **exclusivamente a clientes**; no expone tools administrativas ni requiere login de comensales.
 - **Aranque sin fricción:** SQLite por defecto vía `venv` (sin requerir Docker ni build de Node para probar la demo), con `docker-compose` opcional para PostgreSQL/MySQL.
-- **Identidad pública:** Marca ficticia (*Sakura Bistro*), cero credenciales o referencias privadas en Git, preparado para licencia MIT.
+- **Identidad pública:** Marca ficticia (*Sakura Bistro*), cero credenciales o referencias privadas en Git, preparado para licencia Apache 2.0.
 - **Monorepo preparado para crecer:** Hoy solo existe `./webhook/`, pero la raíz queda estructurada para añadir carpetas independientes en el futuro (ej. `./admin-web/`).
 
 ---
