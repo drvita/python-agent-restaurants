@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sakura Bistro — Asistente Omnicanal</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="app-card" aria-label="Chat de Sakura Bistro">
+        <header class="chat-header">
+          <div class="brand-group">
+            <div class="avatar" aria-hidden="true">SB</div>
+            <div class="brand-text">
+              <h1>Sakura Bistro</h1>
+              <p class="status-line">En línea · Agente omnicanal</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button id="newChatBtn" class="btn btn-ghost" type="button">Nuevo chat</button>
+          </div>
+        </header>
+
+        <div class="intro-banner">
+          Demo interactiva del <strong>Agent Harness</strong> (Arquitectura Hexagonal). Consulta
+          horarios, menú o arma tu pedido sin iniciar sesión.
+        </div>
+
+        <div class="chips" aria-label="Preguntas rápidas">
+          <button class="chip" type="button" data-prompt="¿Qué horario tienen?">
+            ¿Qué horario tienen?
+          </button>
+          <button class="chip" type="button" data-prompt="Muéstrame el menú">
+            Muéstrame el menú
+          </button>
+          <button class="chip" type="button" data-prompt="Quiero agregar un roll">
+            Quiero agregar un roll
+          </button>
+        </div>
+
+        <div id="messages" class="chat-messages" role="log" aria-live="polite"></div>
+        <div id="typing" class="typing hidden">Sakura Bistro está escribiendo…</div>
+
+        <form id="chatForm" class="chat-composer" autocomplete="off">
+          <input
+            id="messageInput"
+            type="text"
+            maxlength="2000"
+            placeholder="Escribe tu mensaje…"
+            aria-label="Mensaje"
+            required
+          />
+          <button id="sendBtn" class="btn btn-primary" type="submit">Enviar</button>
+        </form>
+
+        <footer class="footer-link">
+          <a href="/admin">Panel de conocimiento (Admin demo)</a>
+        </footer>
+      </section>
+    </main>
+
+    <script src="/static/js/chat.js"></script>
+  </body>
+</html>

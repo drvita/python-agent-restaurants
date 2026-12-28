@@ -3,14 +3,17 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from src.adapters.inbound.api.admin_auth import router as admin_auth_router
 from src.adapters.inbound.api.admin_knowledge import router as admin_knowledge_router
 from src.adapters.inbound.api.chat import router as chat_router
 from src.adapters.inbound.api.health import router as health_router
+from src.adapters.inbound.web.routes import router as web_router
 from src.adapters.inbound.webhooks.telegram import router as telegram_webhook_router
 from src.adapters.inbound.webhooks.whatsapp_cloud import router as whatsapp_webhook_router
 from src.config.container import AppContainer, build_container
@@ -19,6 +22,7 @@ from src.domain.ports.outbound.llm import LLMProviderPort
 from src.domain.ports.outbound.messaging import MessagingGatewayPort
 
 logger = logging.getLogger(__name__)
+_STATIC_DIR = Path(__file__).resolve().parents[2] / "static"
 
 
 class _ContainerHealthChecker:
@@ -64,11 +68,14 @@ def create_app(
         lifespan=lifespan,
     )
     app.include_router(health_router)
+    app.include_router(web_router)
     app.include_router(whatsapp_webhook_router)
     app.include_router(telegram_webhook_router)
     app.include_router(chat_router)
     app.include_router(admin_auth_router)
     app.include_router(admin_knowledge_router)
+    if _STATIC_DIR.exists():
+        app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
     return app
 
 
