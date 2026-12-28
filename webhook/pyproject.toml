@@ -1,0 +1,48 @@
+[project]
+name = "sakura-bistro-webhook"
+version = "0.1.0"
+description = "Sakura Bistro Omnichannel Agent Harness — Hexagonal Architecture"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N"]
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --tb=short"
+
+[tool.importlinter]
+root_package = "src"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal Architecture Layer Boundaries"
+type = "layers"
+layers = [
+    "src.adapters",
+    "src.application",
+    "src.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain must not depend on external frameworks"
+type = "forbidden"
+source_modules = ["src.domain"]
+forbidden_modules = [
+    "fastapi",
+    "sqlalchemy",
+    "langgraph",
+    "langchain_core",
+    "langchain_google_genai",
+    "pypdf",
+    "httpx",
+    "requests",
+    "pydantic",
+]
