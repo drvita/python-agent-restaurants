@@ -12,9 +12,17 @@
 ## Entornos de Ejecución
 - **Desarrollo rápido (por defecto):** `venv` + SQLite en `webhook/`:
   ```bash
-  cd webhook && source .venv/bin/activate && uvicorn src.main:app --reload --port 8000
+  cd webhook && source .venv/bin/activate
+  alembic upgrade head
+  python -m src.adapters.outbound.persistence.seed
+  uvicorn src.config.main:app --reload --port 8000
   ```
-- **Opcional con PostgreSQL:** `docker compose up --build -d` desde la raíz.
+- **Opcional con Docker / PostgreSQL / MySQL:**
+  ```bash
+  docker compose up --build -d
+  docker compose --profile postgres up -d postgres
+  docker compose --profile mysql up -d mysql
+  ```
 
 ## Reglas Clave del Proyecto
 - Arquitectura Hexagonal estricta: `adapters` → `application` → `domain` (cero frameworks en `domain/`).

@@ -1,40 +1,78 @@
-# Chat de Restaurante - IQISSMexico
+# Sakura Bistro — Omnichannel Agent Harness
 
-Este repositorio contiene la plataforma del Asistente Virtual Inteligente para restaurantes de **IQISSMexico**. El objetivo del proyecto es permitir la interacción automatizada de los comensales con el restaurante a través de canales de mensajería (como Telegram), facilitando la consulta de menús, toma de pedidos y gestión de carritos de compras.
+An open-source, portfolio-ready **omnichannel AI agent middleware** built with **Hexagonal Architecture (*Ports & Adapters*)**, **FastAPI**, **LangGraph**, and **SQLAlchemy 2.0**.
 
-## Arquitectura del Proyecto
+A single conversation core handles customer inquiries, menu discovery, cart management, and order placement across **WhatsApp Cloud API (Meta)**, **Telegram Bot API**, and a **mobile-first Web Chat (`/`)** — while isolating administrative knowledge management (PDF uploads and text notes) inside a dedicated **`/admin`** panel.
 
-El repositorio está organizado como un monorepo o proyecto multi-servicio, donde cada componente es un servicio independiente listo para ser desplegado.
+## Key Features
 
-### Microservicios Disponibles
+- **Hexagonal Architecture:** Pure `src/domain/` layer with zero external framework imports, enforced automatically by `import-linter`.
+- **Omnichannel by Design:** WhatsApp Cloud API (with `hub.challenge` and HMAC `X-Hub-Signature-256` verification), Telegram Bot API (with secret token validation), and public Web Chat (`POST /api/v1/chat`).
+- **Extensible Agent Harness:** Native customer-only tool registry (`search_knowledge`, `search_menu`, `get_menu_item`, `get_cart`, `add_to_cart`, `remove_from_cart`, `clear_cart`, `place_order`) plus optional external **MCP** tool loading via `MCP_SERVERS_JSON`.
+- **Multi-Engine Persistence:** Switch cleanly between **SQLite** (zero-setup default), **PostgreSQL**, and **MySQL** via `DATABASE_TYPE` and `DATABASE_URL`. Versioned, reversible migrations via **Alembic**.
+- **Built-in Demo UI (no Node build step):**
+  - `/` — Mobile-first landing page and WhatsApp-style chat emulator.
+  - `/admin` — Knowledge base panel to upload multiple PDFs and manage text notes with copyable demo credentials in development mode.
 
-1. **`webhook`**: 
-   - Implementado en **Python 3.11** utilizando **FastAPI** y **LangGraph**.
-   - Integra un agente inteligente para responder consultas, buscar platillos en el menú de manera semántica, gestionar carritos y registrar pedidos en bases de datos (SQLite/PostgreSQL).
-   - Para más detalles técnicos de este servicio, consulte su propio [README de Webhook](file:///Users/laclavees12345/code/iqissmexico/demos/chat_restaurante/webhook/README.md).
+## Architecture
 
----
+- Monorepo architecture overview: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Service-level Hexagonal contract: [webhook/ARCHITECTURE.md](webhook/ARCHITECTURE.md)
+- Change history: [CHANGELOG.md](CHANGELOG.md)
 
-## Estructura del Repositorio
+## Quickstart (60 seconds with `venv` + SQLite)
 
+```bash
+cd webhook
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+
+# Run migrations and seed the demo menu (idempotent)
+alembic upgrade head
+python -m src.adapters.outbound.persistence.seed
+
+# Start the server
+uvicorn src.config.main:app --reload --port 8000
 ```
-.
-├── docker-compose.yml     # Orquestador global para levantar los microservicios (Coolify)
-├── .gitignore             # Configuración de exclusión de Git global
-├── LICENSE.md             # Licencia de uso exclusiva y privada de la empresa
-├── README.md              # Documentación general (este archivo)
-└── webhook/               # Directorio del microservicio de Webhook y Agente
+
+Open:
+- **Web Chat Demo:** `http://localhost:8000/`
+- **Admin Knowledge Panel:** `http://localhost:8000/admin`
+- **Health Check:** `http://localhost:8000/api/health`
+
+## Optional Docker Compose (SQLite / PostgreSQL / MySQL)
+
+```bash
+# Default container (SQLite)
+docker compose up --build -d
+
+# Start optional PostgreSQL 17 or MySQL 8.4 services
+docker compose --profile postgres up -d postgres
+docker compose --profile mysql up -d mysql
 ```
 
----
+## Optional Channels & MCP
 
-## Despliegue en Producción (Coolify)
+Configure these variables in `webhook/.env` (see [webhook/.env.example](webhook/.env.example)):
 
-Este proyecto está configurado para ser desplegado directamente desde la raíz utilizando **Coolify**:
-- Coolify lee el archivo `docker-compose.yml` en la raíz.
-- El servicio `webhook` se construye utilizando el contexto `./webhook` y su respectivo `Dockerfile`.
-- Asegúrese de configurar las siguientes variables de entorno requeridas en la consola de administración de Coolify:
-  - `GOOGLE_API_KEY`: API Key de Google Gemini para el procesamiento del lenguaje y generación de embeddings.
-  - `TELEGRAM_BOT_TOKEN`: Token oficial de Telegram para el bot de atención al cliente.
-  - `DATABASE_TYPE`: Definir como `postgres`.
-  - `DATABASE_URL` / `POSTGRES_URI`: URL de conexión a la base de datos PostgreSQL de producción (inyectada automáticamente por Coolify al enlazar una base de datos).
+- **LLM:** `GOOGLE_API_KEY`, `GOOGLE_MODEL`, `GOOGLE_TEMPERATURE`.
+- **Meta WhatsApp Cloud API:** `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`.
+- **Telegram Bot API:** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`.
+- **External MCP Servers:** `MCP_SERVERS_JSON` (optional JSON object; connection failures log a warning and degrade gracefully).
+
+## Quality Checks & Fitness Functions
+
+```bash
+cd webhook
+ruff check src tests
+lint-imports
+pytest
+```
+
+Unit and integration tests inject mock LLM and messaging providers, so they run offline with zero API keys.
+
+## License
+
+Licensed under the [MIT License](LICENSE.md).

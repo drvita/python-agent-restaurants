@@ -1,22 +1,21 @@
-# LICENCIA DE SOFTWARE PRIVADO
+MIT License
 
-**Propietario:** IQISSMexico  
-**Autor:** Salvador González Galindo  
-**Fecha de Emisión:** Junio 2026  
+Copyright (c) 2026 Sakura Bistro Demo Contributors
 
----
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-### Términos de la Licencia
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-1. **Propiedad y Confidencialidad:**  
-   Este software y todo el código fuente contenido en este repositorio son propiedad intelectual exclusiva de la empresa **IQISSMexico** y de su autor, **Salvador González Galindo**. Se trata de un proyecto estrictamente privado y confidencial.
-
-2. **Restricción de Uso:**  
-   Queda totalmente prohibido el uso, copia, modificación, distribución, sublicenciamiento o comercialización de este software por parte de terceros no autorizados explícitamente por escrito por la administración de **IQISSMexico**. Su uso está restringido exclusivamente a las operaciones internas de la empresa **IQISSMexico**.
-
-3. **Sin Garantías:**  
-   Este software se proporciona "tal cual" (as-is), sin garantía de ningún tipo, expresa o implícita, incluyendo pero no limitado a las garantías de comerciabilidad, idoneidad para un propósito particular o no infracción. En ningún caso el autor o el propietario serán responsables por cualquier reclamo, daño u otra responsabilidad.
-
----
-
-*Todos los derechos reservados. Copyright © 2026 IQISSMexico.*
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
