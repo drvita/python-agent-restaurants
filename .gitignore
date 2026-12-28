@@ -24,6 +24,7 @@ Thumbs.db
 !.env.example
 webhook/.env
 webhook/.env.*
+!webhook/.env.example
 
 # Databases & Persisted Files (only keep menu.csv in storage)
 **/storage/*.sqlite
@@ -41,3 +42,6 @@ webhook/.langgraph_api/
 *.njsproj
 *.sln
 *.swp
+
+# Memoria operativa, especificaciones y evidencias del harness agéntico
+02-docs/
