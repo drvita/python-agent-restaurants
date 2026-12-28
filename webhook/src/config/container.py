@@ -1,5 +1,6 @@
 """Composition root wiring concrete adapters into domain ports."""
 
+import secrets
 from dataclasses import dataclass
 from typing import Any
 
@@ -10,6 +11,8 @@ from src.adapters.outbound.documents.pypdf_parser import PyPDFParserAdapter
 from src.adapters.outbound.llm.gemini_adapter import GeminiAdapter
 from src.adapters.outbound.mcp.mcp_client_adapter import MCPClientAdapter
 from src.adapters.outbound.memory.factory import build_conversation_memory
+from src.adapters.outbound.messaging.meta_whatsapp_client import MetaWhatsAppClient
+from src.adapters.outbound.messaging.telegram_bot_client import TelegramBotClient
 from src.adapters.outbound.persistence.database import (
     create_db_engine,
     create_session_factory,
@@ -25,6 +28,7 @@ from src.application.use_cases.process_incoming_message import ProcessIncomingMe
 from src.config.settings import Settings
 from src.domain.ports.outbound.llm import LLMProviderPort
 from src.domain.ports.outbound.memory import ConversationMemoryPort
+from src.domain.ports.outbound.messaging import MessagingGatewayPort
 
 
 @dataclass
@@ -44,6 +48,9 @@ class AppContainer:
     harness_runner: AgentHarnessRunner
     process_message: ProcessIncomingMessageUseCase
     manage_knowledge: ManageKnowledgeUseCase
+    whatsapp_client: MessagingGatewayPort
+    telegram_client: MessagingGatewayPort
+    admin_token_secret: str
 
     def create_uow(self) -> SqlUnitOfWork:
         return SqlUnitOfWork(self.session_factory)
@@ -77,6 +84,8 @@ class AppContainer:
 def build_container(
     settings: Settings | None = None,
     llm_provider_override: LLMProviderPort | None = None,
+    whatsapp_client_override: MessagingGatewayPort | None = None,
+    telegram_client_override: MessagingGatewayPort | None = None,
 ) -> AppContainer:
     """Build the dependency injection container from Settings."""
     resolved = settings or Settings()
@@ -114,6 +123,15 @@ def build_container(
         storage=storage,
         document_parser=document_parser,
     )
+    whatsapp_client = whatsapp_client_override or MetaWhatsAppClient(
+        access_token=resolved.whatsapp_access_token,
+        phone_number_id=resolved.whatsapp_phone_number_id,
+        api_version=resolved.whatsapp_api_version,
+    )
+    telegram_client = telegram_client_override or TelegramBotClient(
+        bot_token=resolved.telegram_bot_token,
+    )
+    admin_token_secret = resolved.admin_token_secret or secrets.token_hex(32)
 
     return AppContainer(
         settings=resolved,
@@ -129,4 +147,7 @@ def build_container(
         harness_runner=harness_runner,
         process_message=process_message,
         manage_knowledge=manage_knowledge,
+        whatsapp_client=whatsapp_client,
+        telegram_client=telegram_client,
+        admin_token_secret=admin_token_secret,
     )
