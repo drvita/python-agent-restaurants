@@ -1,8 +1,12 @@
-# Sakura Bistro — Omnichannel Agent Harness
+# Sakura Bistro — Omnichannel AI Agent Harness
+
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-0F766E.svg)](LICENSE.md)
 
 An open-source, portfolio-ready **omnichannel AI agent middleware** built with **Hexagonal Architecture (*Ports & Adapters*)**, **FastAPI**, **LangGraph**, and **SQLAlchemy 2.0**.
 
-A single conversation core handles customer inquiries, menu discovery, cart management, and order placement across **WhatsApp Cloud API (Meta)**, **Telegram Bot API**, and a **mobile-first Web Chat (`/`)** — while isolating administrative knowledge management (PDF uploads and text notes) inside a dedicated **`/admin`** panel.
+## Why It Matters
+
+Businesses rarely want to rebuild and maintain separate AI bots for every customer channel. Sakura Bistro proves how a **single, framework-agnostic conversation core** handles customer inquiries, semantic menu discovery, cart management, and order placement across **WhatsApp Cloud API (Meta)**, **Telegram Bot API**, and a **mobile-first Web Chat (`/`)**—while isolating administrative knowledge management (PDF uploads and text notes) inside a dedicated **`/admin`** panel.
 
 ## Key Features
 
