@@ -7,6 +7,9 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from src.adapters.outbound.documents.pypdf_parser import PyPDFParserAdapter
+from src.adapters.outbound.llm.gemini_adapter import GeminiAdapter
+from src.adapters.outbound.mcp.mcp_client_adapter import MCPClientAdapter
+from src.adapters.outbound.memory.factory import build_conversation_memory
 from src.adapters.outbound.persistence.database import (
     create_db_engine,
     create_session_factory,
@@ -15,12 +18,18 @@ from src.adapters.outbound.persistence.database import (
 )
 from src.adapters.outbound.persistence.repositories import SqlUnitOfWork
 from src.adapters.outbound.storage.local_storage import LocalStorageAdapter
+from src.application.harness.runner import AgentHarnessRunner
+from src.application.harness.tool_registry import ToolRegistry, register_customer_tools
+from src.application.use_cases.manage_knowledge import ManageKnowledgeUseCase
+from src.application.use_cases.process_incoming_message import ProcessIncomingMessageUseCase
 from src.config.settings import Settings
+from src.domain.ports.outbound.llm import LLMProviderPort
+from src.domain.ports.outbound.memory import ConversationMemoryPort
 
 
 @dataclass
 class AppContainer:
-    """Holds initialized infrastructure adapters and factories for the service."""
+    """Holds initialized infrastructure adapters and application use cases."""
 
     settings: Settings
     database_url: str
@@ -28,6 +37,13 @@ class AppContainer:
     session_factory: sessionmaker[Session]
     storage: LocalStorageAdapter
     document_parser: PyPDFParserAdapter
+    memory: ConversationMemoryPort
+    llm_provider: LLMProviderPort
+    tool_registry: ToolRegistry
+    mcp_adapter: MCPClientAdapter
+    harness_runner: AgentHarnessRunner
+    process_message: ProcessIncomingMessageUseCase
+    manage_knowledge: ManageKnowledgeUseCase
 
     def create_uow(self) -> SqlUnitOfWork:
         return SqlUnitOfWork(self.session_factory)
@@ -44,16 +60,24 @@ class AppContainer:
                 "detail": db_detail,
             },
             "harness": {
-                "llm_provider": self.settings.llm_provider,
+                "llm_provider": self.llm_provider.provider_name,
                 "llm_configured": bool(self.settings.google_api_key),
+                "memory_backend": getattr(self.memory, "backend_name", self.settings.database_type),
+                "tools_registered": len(self.tool_registry.get_tools()),
             },
         }
 
     def dispose(self) -> None:
+        close_fn = getattr(self.memory, "close", None)
+        if callable(close_fn):
+            close_fn()
         self.engine.dispose()
 
 
-def build_container(settings: Settings | None = None) -> AppContainer:
+def build_container(
+    settings: Settings | None = None,
+    llm_provider_override: LLMProviderPort | None = None,
+) -> AppContainer:
     """Build the dependency injection container from Settings."""
     resolved = settings or Settings()
     db_url = normalize_database_url(resolved.database_type, resolved.database_url)
@@ -61,6 +85,36 @@ def build_container(settings: Settings | None = None) -> AppContainer:
     session_factory = create_session_factory(engine)
     storage = LocalStorageAdapter(resolved.storage_dir)
     document_parser = PyPDFParserAdapter()
+
+    def uow_factory() -> SqlUnitOfWork:
+        return SqlUnitOfWork(session_factory)
+
+    memory = build_conversation_memory(
+        database_type=resolved.database_type,
+        database_url=db_url,
+        session_factory=session_factory,
+    )
+    llm_provider = llm_provider_override or GeminiAdapter(
+        api_key=resolved.google_api_key,
+        model=resolved.google_model,
+        temperature=resolved.google_temperature,
+    )
+    tool_registry = ToolRegistry()
+    register_customer_tools(tool_registry, uow_factory)
+    mcp_adapter = MCPClientAdapter(resolved.mcp_servers_json)
+
+    harness_runner = AgentHarnessRunner(
+        llm_provider=llm_provider,
+        tool_registry=tool_registry,
+        memory=memory,
+    )
+    process_message = ProcessIncomingMessageUseCase(harness_runner)
+    manage_knowledge = ManageKnowledgeUseCase(
+        uow_factory=uow_factory,
+        storage=storage,
+        document_parser=document_parser,
+    )
+
     return AppContainer(
         settings=resolved,
         database_url=db_url,
@@ -68,4 +122,11 @@ def build_container(settings: Settings | None = None) -> AppContainer:
         session_factory=session_factory,
         storage=storage,
         document_parser=document_parser,
+        memory=memory,
+        llm_provider=llm_provider,
+        tool_registry=tool_registry,
+        mcp_adapter=mcp_adapter,
+        harness_runner=harness_runner,
+        process_message=process_message,
+        manage_knowledge=manage_knowledge,
     )
